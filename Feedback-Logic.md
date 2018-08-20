@@ -1,10 +1,20 @@
 # The feedback model workflow:
 
-Feedback data in Postgres is of form:
+## Scenarios covered by existing model:
+**Case 1:** 2 users using the same manifest containing packages `A, B , C` receive recommendation `companion packages: E, F` and give a thumbs down to package `E`. After next round of training, when a 3rd user comes using the same manifest `A, B, C`, the user will not see package `E` in his recommendations, only package `F`.
+
+**Case 2:** 2 users using the same manifest containing packages `A, B, C`. One gives a thumbs up and one gives a thumbs down for recommended companion package `E`. After next round of training, when a 3rd user comes using the same manifest `A, B, C`, the user will still see the `E` in the recommendations, as there is no clear majority about feedback.
+
+**Case 3:** 2 users using the same manifest containing packages `A, B, C`. Both give a thumbs up for recommended companion package `E`, then the package will continue to show up for the 3rd user, and others (until the number of -ve feedback outnumber +ve feedback).
+
+**Case 4:** A user gives feedback on 2 different manifest set, then each feedback is treated separately. The feedback's influence is limited to the exact manifest the feedback was made for; i.e it will not affect recommendations for other manifests used by this user, or others.
+
+### Step 0: Feedback data in Postgres is of form:
 
 | Stackid 	| Recommendation type 	| recommendation                	| Recommended Package name 	|   
 |---------	|---------------------	|-------------------------------	|--------------------------	|
 | 12344   	| Companion/alternate 	| true/false for +/-ve feedback 	| “io.vertx:vertx:core”    |   	
+
 ### Step1: Generate the data in form
 ```
 [
